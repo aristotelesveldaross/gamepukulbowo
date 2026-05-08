@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Game Pukul Dinka</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            height: 100vh; background-color: #1a0026;
+            color: white; font-family: sans-serif;
+            overflow: hidden; touch-action: manipulation;
+        }
+
+        /* Skor Tetap di Atas */
+        #skor-container {
+            position: absolute;
+            top: 10%;
+            text-align: center;
+            z-index: 5; 
+            color: #FF0000;
+        }
+
+        #skor {
+            font-size: 60px; font-weight: bold;
+            text-shadow: 0 0 20px rgba(255,0,0,0.5);
+            line-height: 1;
+        }
+
+        /* Karakter Utama */
+        #karakter {
+            height: 50vh; width: auto;
+            border-radius: 25px; /* Pojok melengkung agar rapi */
+            transition: transform 0.05s;
+            z-index: 2;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .gepeng { transform: scaleY(0.7) scaleX(1.1); }
+
+        #palu {
+            position: absolute; width: 80px;
+            pointer-events: none; display: none; z-index: 100;
+        }
+
+        /* Kontainer Selebrasi (Teks & Hadiah) */
+        #selebrasi-kontainer {
+            display: none; 
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(26, 0, 38, 0.9); /* Background gelap transparan */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .baris-teks {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .emoji-boom { font-size: 50px; animation: goyang 0.5s infinite; }
+
+        #img-teks-selamat { width: 60vw; margin: 0 15px; }
+
+        #img-hadiah {
+            display: none; width: 75vw; 
+            border-radius: 20px;
+            box-shadow: 0 0 40px gold;
+        }
+
+        @keyframes goyang {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Efek Ledakan */
+        .ledakan {
+            position: absolute; width: 100px; height: 100px;
+            background: radial-gradient(circle, #fff700, #ff8c00, transparent);
+            border-radius: 50%; pointer-events: none;
+            z-index: 90; animation: meledak 0.3s ease-out forwards;
+        }
+        @keyframes meledak {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="skor-container">
+        <div style="font-weight: bold; font-size: 20px;">HITS</div>
+        <div id="skor">0</div>
+    </div>
+
+    <img src="dinka.png" id="karakter">
+    <img src="palu.png" id="palu">
+
+    <div id="selebrasi-kontainer">
+        <div class="baris-teks">
+            <span class="emoji-boom"></span>
+            
+            <span class="emoji-boom"></span>
+        </div>
+        <img src="adlan.png" id="img-hadiah">
+    </div>
+
+    <script>
+        let skorVal = 0;
+        const karakter = document.getElementById('karakter');
+        const skorTeks = document.getElementById('skor');
+        const palu = document.getElementById('palu');
+        const selebrasi = document.getElementById('selebrasi-kontainer');
+        const hadiah = document.getElementById('img-hadiah');
+
+        karakter.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            let sentuhan = e.touches[0];
+
+            skorVal++;
+            skorTeks.innerText = skorVal;
+
+            if (skorVal === 30) {
+                selebrasi.style.display = 'flex'; // Menggunakan flex agar rapi ke tengah
+                setTimeout(() => { hadiah.style.display = 'block'; }, 800);
+            }
+
+            karakter.classList.add('gepeng');
+            palu.style.display = 'block';
+            palu.style.left = (sentuhan.clientX - 40) + 'px';
+            palu.style.top = (sentuhan.clientY - 40) + 'px';
+
+            const boom = document.createElement('div');
+            boom.className = 'ledakan';
+            boom.style.left = (sentuhan.clientX - 50) + 'px';
+            boom.style.top = (sentuhan.clientY - 50) + 'px';
+            document.body.appendChild(boom);
+
+            setTimeout(() => {
+                karakter.classList.remove('gepeng');
+                palu.style.display = 'none';
+                boom.remove();
+            }, 80);
+        });
+    </script>
+</body>
+</html>
